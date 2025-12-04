@@ -1,0 +1,47 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+model Branch {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  logo      String?
+  address   String?
+  rooms     Room[]
+  courses   Course[]
+  groups    Group[]
+}
+
+model Room {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  capacity  Int
+  branchId  Int
+  branch    Branch   @relation(fields: [branchId], references: [id])
+}
+
+model Course {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  price        Int
+  level        String
+  durationMonth Int
+  branchId     Int
+  branch       Branch   @relation(fields: [branchId], references: [id])
+  groups       Group[]
+}
+
+model Group {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  startDate DateTime
+  endDate   DateTime
+  branchId  Int
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  courseId  Int
+  course    Course   @relation(fields: [courseId], references: [id])
+}
